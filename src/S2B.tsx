@@ -9,21 +9,21 @@ import {CornerStains} from './Backdrop';
 /* ------------------------------------------------------------------ */
 
 const SCALE_KF: KF = [
-  [114, 0.32],
-  [116, 0.35],
-  [118, 0.46],
-  [121, 0.64],
-  [124, 0.773],
-  [127, 0.833],
-  [130, 0.878],
-  [133, 0.91],
-  [136, 0.936],
-  [139, 0.953],
-  [142, 0.967],
-  [145, 0.978],
-  [148, 0.988],
-  [151, 0.996],
-  [154, 0.998],
+  [114, 0.5],
+  [116, 0.6],
+  [118, 0.68],
+  [121, 0.78],
+  [124, 0.86],
+  [127, 0.91],
+  [130, 0.945],
+  [133, 0.97],
+  [136, 0.985],
+  [139, 0.995],
+  [142, 1.0],
+  [145, 1.0],
+  [148, 1.0],
+  [151, 1.0],
+  [154, 1.0],
   [157, 1.0],
   [160, 1.0],
   [163, 0.998],
@@ -290,8 +290,46 @@ export const S2B: React.FC<{f: number}> = ({f}) => {
     [206, 0],
   ]);
   const shadowOp = 0.68 * Math.min(1, Math.max(0, (s - 0.25) / 0.65));
-  const cardT = `translate(360 672) scale(${s}) translate(-360 -672)`;
+  /* the card slides in from the left on its way to the resting centre (measured) */
+  const cdx = kf(f, [
+    [114, -52],
+    [122, -46],
+    [134, -38],
+    [146, -24],
+    [158, -8],
+    [170, 0],
+    [206, 0],
+  ]);
+  const cardT = `translate(${360 + cdx} 672) scale(${s}) translate(-360 -672)`;
   const filterAttr = cardBlur > 0.06 ? 'url(#s2bBlur)' : undefined;
+  /* zigzag draws on from the card's top edge outward (measured f133..f148) */
+  const drawP = kf(f, [
+    [132.5, 0],
+    [134, 0.06],
+    [136, 0.16],
+    [138, 0.28],
+    [140, 0.37],
+    [142, 0.46],
+    [144, 0.62],
+    [146, 0.82],
+    [148, 1],
+  ]);
+  const drawP2 = kf(f, [
+    [133, 0],
+    [138, 0.12],
+    [142, 0.3],
+    [146, 0.62],
+    [150, 1],
+  ]);
+  const zigOp = kf(f, [
+    [132, 0],
+    [133, 1],
+    [170, 1],
+    [178, 0.86],
+    [185, 0.58],
+    [191, 0.3],
+    [196, 0],
+  ]);
 
   return (
     <AbsoluteFill style={{background: C.white, overflow: 'hidden'}}>
@@ -310,15 +348,16 @@ export const S2B: React.FC<{f: number}> = ({f}) => {
             <stop offset="100%" stopColor="#000000" stopOpacity="0.16" />
           </linearGradient>
           <linearGradient id="s2bWedge" x1="513" y1="558" x2="280" y2="700" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#a6a6a6" />
-            <stop offset="38%" stopColor="#787878" />
-            <stop offset="100%" stopColor="#3c3c3c" />
+            <stop offset="0%" stopColor="#c0c0c0" />
+            <stop offset="38%" stopColor="#8c8c8c" />
+            <stop offset="100%" stopColor="#484848" />
           </linearGradient>
-          <linearGradient id="s2bZig" x1="0" y1="0" x2="700" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#1e1e1e" />
-            <stop offset="50%" stopColor="#3a3a3a" />
-            <stop offset="82%" stopColor="#6e6e6e" />
-            <stop offset="100%" stopColor="#a0a0a0" />
+          <linearGradient id="s2bZig" x1="0" y1="0" x2="760" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#0c0c0c" />
+            <stop offset="55%" stopColor="#1a1a1a" />
+            <stop offset="78%" stopColor="#404040" />
+            <stop offset="92%" stopColor="#808080" />
+            <stop offset="100%" stopColor="#a8a8a8" />
           </linearGradient>
           <linearGradient id="s2bBeam" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
@@ -369,6 +408,9 @@ export const S2B: React.FC<{f: number}> = ({f}) => {
           <filter id="s2bBlur14" x="-30%" y="-40%" width="160%" height="180%">
             <feGaussianBlur stdDeviation="14" />
           </filter>
+          <filter id="s2bBlur6" x="-30%" y="-40%" width="160%" height="180%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
           <filter id="s2bBlur9" x="-12%" y="-20%" width="124%" height="140%">
             <feGaussianBlur stdDeviation="9" result="b" />
             <feComponentTransfer in="b">
@@ -386,29 +428,51 @@ export const S2B: React.FC<{f: number}> = ({f}) => {
             <ellipse cx={330} cy={1014} rx={312} ry={52} fill="#000000" opacity={shadowOp * 0.9} filter="url(#s2bBlur26)" />
             <line x1={35} y1={941} x2={690} y2={941} stroke="#a6a6a6" strokeWidth={1.6} />
           </g>
-          {/* zigzag arrow behind the card */}
-          <polyline
-            points="-76,800 571,312 600,414 880,105"
-            fill="none"
-            stroke="url(#s2bZig)"
-            strokeWidth={24}
-            strokeLinejoin="miter"
-            strokeLinecap="butt"
-          />
+          {/* zigzag arrow behind the card — draws on from the card's top edge outward */}
+          <g opacity={zigOp}>
+            <path
+              d="M420 496 L565 355 L605 405 L960 88"
+              fill="none"
+              stroke="url(#s2bZig)"
+              strokeWidth={36}
+              strokeLinejoin="miter"
+              strokeLinecap="butt"
+              pathLength={100}
+              strokeDasharray="100 100"
+              strokeDashoffset={100 - 100 * drawP}
+            />
+            <path
+              d="M420 496 L-120 1010"
+              fill="none"
+              stroke="url(#s2bZig)"
+              strokeWidth={36}
+              strokeLinejoin="miter"
+              strokeLinecap="butt"
+              pathLength={100}
+              strokeDasharray="100 100"
+              strokeDashoffset={100 - 100 * drawP2}
+            />
+          </g>
           {/* soft drop shadow under the card */}
           <rect x={64} y={526} width={592} height={336} rx={36} fill="#000000" opacity={0.3} filter="url(#s2bBlur14)" />
           {/* card body */}
           <rect x={60} y={509} width={599} height={332} rx={32} fill="url(#s2bCard)" />
           <rect x={60} y={509} width={599} height={332} rx={32} fill="url(#s2bCardV)" />
           <rect x={60} y={509} width={599} height={332} rx={32} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={1.6} />
-          {/* gradient wedge */}
-          <polygon points="262,700 513,558 513,700" fill="url(#s2bWedge)" />
+          {/* gradient wedge (soft edges + broad diagonal sheen, per reference) */}
+          <g clipPath="url(#s2bCardClip)">
+            <g transform="rotate(35 380 640)" opacity={0.3}>
+              <rect x={220} y={140} width={260} height={1000} fill="url(#s2bBeam)" />
+            </g>
+            <polygon points="285,715 520,565 520,715" fill="url(#s2bWedge)" filter="url(#s2bBlur6)" />
+            <polygon points="285,715 520,565 520,715" fill="url(#s2bWedge)" opacity={0.55} />
+          </g>
           {/* labels */}
-          <text x={112} y={660} fontFamily={FONT} fontSize={17} fontWeight={500} fill="#c2c2c2">
+          <text x={112} y={662} fontFamily={FONT} fontSize={18} fontWeight={500} fill="#e4e4e4">
             Money
           </text>
-          <text x={350} y={765} fontFamily={FONT} fontSize={17} fontWeight={500} fill="#a8a8a8">
-            Result
+          <text x={346} y={802} fontFamily={FONT} fontSize={18} fontWeight={500} fill="#d2d2d2">
+            Reach
           </text>
           <path
             d="M630 758 L630 746 M624 752 L630 744 L636 752"

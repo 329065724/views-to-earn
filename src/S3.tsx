@@ -18,71 +18,59 @@ const CYC: KF = [
   [222, 711],
   [224, 688],
   [226, 671],
-  [228, 656],
-  [230, 649],
-  [236, 642],
-  [244, 642],
-  [250, 642],
-  [256, 642],
-  [260, 642],
-  [264, 642],
-  [268, 642],
-  [272, 642],
-  [276, 642],
-  [282, 642],
-  [288, 642],
-  [298, 642],
-  [305, 642],
+  [228, 655],
+  [230, 644],
+  [236, 637],
+  [244, 639],
+  [250, 636],
+  [254, 642],
+  [258, 649],
+  [262, 653],
+  [266, 656],
+  [270, 658],
+  [276, 657],
+  [284, 656],
+  [292, 656],
+  [305, 656],
 ];
 
 const RAD: KF = [
-  [208, 200],
-  [210, 200],
-  [212, 201],
-  [214, 204],
-  [216, 205],
-  [218, 206],
-  [220, 207],
-  [222, 208],
-  [224, 208],
-  [226, 208],
+  [208, 203],
+  [212, 206],
+  [220, 208],
   [228, 206],
-  [230, 208],
-  [236, 216],
-  [244, 226],
-  [250, 240],
-  [256, 252],
-  [260, 264],
-  [264, 276],
-  [268, 284],
-  [272, 290],
-  [276, 292],
-  [282, 293],
-  [288, 294],
-  [298, 294],
-  [305, 294],
+  [236, 212],
+  [244, 215],
+  [250, 221],
+  [254, 225],
+  [258, 232],
+  [262, 241],
+  [266, 251],
+  [270, 266],
+  [274, 273],
+  [278, 278],
+  [284, 280],
+  [292, 278],
+  [298, 278],
+  [305, 278],
 ];
 
 /* hub centre measured per frame on the reference (x stays 365 until pan) */
 const CX: KF = [
   [208, 365],
-  [286, 365],
-  [288, 360],
-  [290, 353],
-  [291, 336],
-  [292, 334],
-  [293, 319],
-  [294, 286],
-  [296, 255],
-  [297, 200],
-  [298, 198],
-  [299, 152],
-  [300, 62],
-  [302, -12],
-  [304, -118],
-  [306, -226],
-  [308, -420],
-  [310, -650],
+  [286, 363],
+  [288, 359],
+  [290, 349],
+  [292, 333],
+  [294, 285],
+  [296, 256],
+  [298, 199],
+  [300, 151],
+  [302, 126],
+  [304, 83],
+  [306, 44],
+  [308, -60],
+  [310, -220],
 ];
 
 const RB = 294; // wheel base radius for drawing
@@ -203,6 +191,19 @@ export const S3: React.FC<{f: number}> = ({f}) => {
     [308.4, 0.5],
     [309.2, 0],
   ]);
+  /* horizontal motion smear while the wheel exits (reference is heavily smeared) */
+  const exitSpeed = Math.abs(kf(f, CX) - kf(f - 1, CX));
+  const mb = Math.min(7, exitSpeed * 0.18);
+  const mbOn = mb > 0.35;
+  const discOp = kf(f, [
+    [294, 1],
+    [298, 0.92],
+    [300, 0.82],
+    [302, 0.68],
+    [304, 0.45],
+    [306, 0.2],
+    [308, 0],
+  ]);
 
   return (
     <AbsoluteFill style={{background: f >= 296 ? 'transparent' : '#050506', overflow: 'hidden', opacity: layerOp}}>
@@ -283,6 +284,9 @@ export const S3: React.FC<{f: number}> = ({f}) => {
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+          <filter id="s3MB" x="-40%" y="-15%" width="180%" height="130%">
+            <feGaussianBlur stdDeviation={`${mb.toFixed(2)} ${(mb * 0.12).toFixed(2)}`} />
+          </filter>
         </defs>
 
         {/* broad V-shaped light fans converging above the wheel (ride with the camera) */}
@@ -294,7 +298,7 @@ export const S3: React.FC<{f: number}> = ({f}) => {
         </g>
 
         {/* wheel */}
-        <g transform={`translate(${cx} 0)`}>
+        <g transform={`translate(${cx} 0)`} opacity={discOp} filter={mbOn ? 'url(#s3MB)' : undefined}>
           <g transform={`translate(0 ${cy}) scale(${scale})`}>
             {/* outer glow bleed */}
             <circle r={RB + 1} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={10} filter="url(#s3Blur10)" />

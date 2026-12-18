@@ -5,6 +5,7 @@ import {KF, kf, ramp} from './utils';
 
 /* ------------------------------------------------------------------ */
 /*  S1 (frames 0..70): dark scene — glass phone cards + big counter    */
+/*  geometry / sizes / values re-measured from reference frames        */
 /* ------------------------------------------------------------------ */
 
 const orbPos = (f: number): [number, number] => {
@@ -35,7 +36,7 @@ const orbPos = (f: number): [number, number] => {
   return [x, y];
 };
 
-/* headline left x (digits left edge) */
+/* headline left x (digits left edge), measured per frame on the reference */
 const LEFT_KF: KF = [
   [4, 560],
   [6, 525],
@@ -66,48 +67,27 @@ const LEFT_KF: KF = [
   [70, 63],
 ];
 
-const NUM_ANCHORS: KF = [
-  [9, 0],
-  [10, 15038],
-  [12, 45113],
-  [14, 67569],
-  [16, 90126],
-  [18, 115000],
-  [20, 140000],
-  [22, 165414],
-  [24, 195489],
-  [26, 218045],
-  [28, 240602],
-  [30, 270677],
-  [32, 293233],
-  [34, 315789],
-  [36, 345865],
-  [38, 368421],
-  [40, 390977],
-  [42, 421053],
-  [44, 443609],
-  [46, 466165],
-];
+/* counter: exact linear ramp measured at f10 / f22 / f34 / f46 */
+const numValue = (f: number): number => {
+  if (f < 8) {
+    return 0;
+  }
+  if (f < 10) {
+    return Math.round((15038 * (f - 8)) / 2);
+  }
+  return Math.round(15038 + 12531.4 * (f - 10));
+};
 
 const s1Headline = (f: number): string => {
   if (f < 4.6) {
     return '';
   }
-  if (f < 7) {
-    return '0';
-  }
   if (f < 47) {
-    if (f < 9.5) {
-      return '0';
-    }
-    return String(Math.round(kf(f, NUM_ANCHORS)));
+    return String(numValue(f));
   }
-  if (f < 62) {
-    const n = Math.min(8, Math.floor((f - 48) / 2) + 1);
+  if (f < 66) {
+    const n = Math.min(10, Math.floor(1 + ((f - 48) * 9) / 16));
     return `${n}million+`;
-  }
-  if (f < 63) {
-    return '9million+';
   }
   return '10million+';
 };
@@ -126,192 +106,138 @@ const PLANET_CY: KF = [
   [70, 630],
 ];
 
-/* ----- glass phone cards ----- */
+/* ----- glass phone cards (bboxes traced from reference) ----- */
 type CardDef = {
   id: string;
   ry: number;
-  w0: number;
+  ar: number; // height / width
   keys: number[][]; // [frame, cx, cy, w, rot]
 };
 
 const CARD_DEFS: CardDef[] = [
   {
-    id: 'A',
-    ry: 24,
-    w0: 100,
+    /* hero card: lower right, descends then lifts off at the end */
+    id: 'HERO',
+    ry: -8,
+    ar: 2.15,
     keys: [
-      [-4, 276, 860, 100, -2],
-      [0, 258, 505, 100, -6],
-      [4, 240, 328, 100, -8],
-      [8, 222, 150, 102, -10],
-      [14, 206, 60, 102, -10],
-      [16, 196, -170, 102, -10],
+      [-10, 506, 330, 178, 1],
+      [0, 511, 686, 194, 0],
+      [8, 514, 937, 208, -1],
+      [16, 520, 1036, 230, -1],
+      [24, 528, 1060, 249, -1],
+      [32, 537, 1063, 260, -1],
+      [40, 546, 1063, 261, -1],
+      [48, 552, 1013, 261, -1],
+      [52, 555, 870, 260, -1],
+      [56, 559, 653, 259, -2],
+      [62, 562, 300, 255, -3],
+      [66, 565, -90, 250, -4],
     ],
   },
   {
-    id: 'A2',
-    ry: 22,
-    w0: 94,
+    /* mid-left card: enters top-left, drifts down / grows */
+    id: 'MID',
+    ry: 10,
+    ar: 1.95,
     keys: [
-      [10, 140, 1330, 92, -6],
-      [16, 188, 920, 94, -6],
-      [22, 182, 700, 96, -5],
-      [28, 174, 560, 98, -4],
-      [34, 150, 360, 100, -3],
-      [38, 130, 180, 104, -2],
+      [-6, 212, -80, 112, -3],
+      [0, 209, 137, 118, -3],
+      [8, 190, 300, 138, -3],
+      [16, 203, 567, 156, -3],
+      [24, 204, 704, 162, -3],
+      [32, 185, 728, 210, -4],
+      [40, 181, 747, 228, -4],
+      [48, 172, 730, 230, -4],
+      [56, 155, 685, 227, -5],
+      [62, 132, 560, 222, -6],
+      [66, 115, 380, 218, -7],
     ],
   },
   {
-    id: 'B',
-    ry: 22,
-    w0: 56,
+    /* small card drifting slowly downward at x ~208 */
+    id: 'SMALL',
+    ry: 8,
+    ar: 1.68,
     keys: [
-      [3, 88, 30, 56, -8],
-      [8, 230, 335, 46, -4],
-      [12, 332, 560, 72, 0],
-      [16, 476, 790, 108, 2],
-      [20, 530, 965, 88, 3],
-      [26, 562, 1185, 64, 4],
-      [30, 585, 1360, 54, 4],
+      [2, 213, 560, 104, -1],
+      [8, 209, 681, 113, -1],
+      [16, 209, 921, 112, -1],
+      [24, 208, 1032, 113, -1],
+      [32, 208, 1072, 112, -1],
+      [40, 206, 1077, 113, -1],
+      [48, 206, 1002, 113, -1],
+      [56, 202, 800, 115, -2],
+      [62, 198, 560, 118, -2],
+      [66, 195, 380, 120, -2],
     ],
   },
   {
-    id: 'C',
-    ry: -20,
-    w0: 70,
+    /* upper-middle card that grows into the centre */
+    id: 'UM',
+    ry: -6,
+    ar: 1.8,
     keys: [
-      [2, 750, 640, 68, 4],
-      [8, 602, 485, 96, 6],
-      [12, 574, 740, 112, 5],
-      [16, 520, 1080, 196, 2],
-      [20, 505, 1430, 266, 0],
+      [8, 492, 250, 108, 2],
+      [24, 470, 537, 117, 2],
+      [32, 445, 620, 150, 1],
+      [40, 430, 655, 185, 0],
+      [48, 435, 620, 200, -1],
+      [56, 470, 520, 200, -2],
+      [62, 500, 380, 195, -3],
+      [66, 515, 220, 190, -4],
     ],
   },
   {
-    id: 'D',
-    ry: -22,
-    w0: 72,
+    /* card exiting through the top edge right at the start */
+    id: 'EXIT',
+    ry: -6,
+    ar: 1.75,
     keys: [
-      [4, 700, 20, 72, 2],
-      [8, 630, 25, 72, 2],
-      [12, 540, 185, 64, 0],
-      [16, 470, 360, 58, -2],
-      [22, 420, 235, 72, -2],
-      [28, 360, 90, 86, -2],
-      [34, 320, -50, 96, -2],
+      [-6, 486, 240, 116, 3],
+      [0, 475, 45, 118, 3],
+      [8, 455, -140, 122, 4],
+      [14, 440, -330, 125, 5],
     ],
   },
   {
-    id: 'L',
-    ry: 22,
-    w0: 86,
+    /* small card entering from the bottom right */
+    id: 'BR',
+    ry: -12,
+    ar: 1.85,
     keys: [
-      [9, 110, 1320, 84, -4],
-      [16, 214, 1105, 86, -4],
-      [24, 206, 930, 90, -4],
-      [32, 198, 720, 94, -3],
-      [38, 186, 540, 96, -3],
-      [42, 182, 400, 96, -3],
-      [45, 178, 90, 98, -2],
-      [47, 170, -150, 100, -2],
-      [49, 166, -340, 100, -2],
+      [14, 660, 1420, 120, 6],
+      [22, 648, 1180, 132, 5],
+      [32, 640, 1085, 138, 4],
+      [42, 632, 1045, 142, 3],
+      [52, 618, 950, 146, 2],
+      [60, 600, 780, 148, 1],
+      [66, 588, 560, 150, 0],
     ],
   },
   {
-    id: 'E',
-    ry: 20,
-    w0: 216,
+    /* background card drifting up on the left */
+    id: 'BG',
+    ry: 12,
+    ar: 1.8,
     keys: [
-      [22, 720, 1330, 190, 10],
-      [28, 672, 1210, 214, 9],
-      [34, 628, 1110, 236, 8],
-      [40, 592, 1060, 252, 7],
-      [46, 556, 1035, 264, 5],
-      [50, 534, 952, 266, 4],
-      [52, 524, 930, 266, 3],
-      [54, 532, 800, 266, 2],
-      [58, 516, 560, 266, -2],
-      [61, 548, 260, 262, -6],
-      [63, 582, 30, 260, -10],
-      [65, 600, -170, 258, -12],
-    ],
-  },
-  {
-    id: 'F',
-    ry: 20,
-    w0: 118,
-    keys: [
-      [20, 110, 1340, 112, -5],
-      [28, 150, 1040, 122, -5],
-      [38, 190, 840, 140, -4],
-      [46, 216, 670, 160, -3],
-      [52, 212, 300, 152, -2],
-      [58, 202, 140, 132, -1],
-      [62, 190, -50, 124, 0],
-    ],
-  },
-  {
-    id: 'G',
-    ry: 18,
-    w0: 104,
-    keys: [
-      [28, 470, 1310, 106, 2],
-      [36, 464, 960, 118, 2],
-      [42, 468, 760, 126, 1],
-      [46, 470, 610, 128, 1],
-      [52, 452, 300, 126, 1],
-      [56, 452, 150, 124, 1],
-      [60, 455, 10, 122, 0],
-    ],
-  },
-  {
-    id: 'H',
-    ry: 18,
-    w0: 90,
-    keys: [
-      [34, 150, 1300, 88, -4],
-      [40, 178, 1170, 90, -4],
-      [46, 205, 1040, 92, -4],
-      [52, 196, 780, 96, -3],
-      [56, 186, 570, 102, -3],
-      [58, 188, 330, 98, -2],
-      [61, 196, 90, 98, -2],
-      [63, 204, -120, 98, -2],
-    ],
-  },
-  {
-    id: 'Q',
-    ry: 16,
-    w0: 150,
-    keys: [
-      [54, 760, -80, 150, -6],
-      [58, 706, 20, 168, -10],
-      [62, 630, 70, 255, -18],
-      [65, 590, 4, 270, -22],
-    ],
-  },
-  {
-    id: 'S',
-    ry: 16,
-    w0: 64,
-    keys: [
-      [54, 554, -90, 64, 2],
-      [57, 556, 90, 66, 2],
-      [60, 558, 260, 70, 2],
-      [62, 560, 380, 74, 1],
-      [64, 561, 480, 76, 1],
-      [67, 562, 620, 78, 1],
+      [18, 92, 1360, 118, -6],
+      [28, 104, 1140, 122, -5],
+      [38, 118, 960, 126, -5],
+      [48, 128, 830, 128, -4],
+      [58, 136, 660, 130, -4],
+      [66, 142, 480, 132, -3],
     ],
   },
 ];
 
 const CARD_VALUES = [
-  '30120',
-  '613017',
-  '453263',
-  '591303',
-  '511985',
-  '556766',
+  '580090',
+  '548617',
+  '388977',
+  '511489',
+  '345309',
+  '1197805',
   '535268',
   '572365',
   '421053',
@@ -331,12 +257,12 @@ const PhoneCard: React.FC<{def: CardDef; f: number; idx: number}> = ({def, f, id
   const cy = kf(f, cardKeys(def, 2));
   const w = kf(f, cardKeys(def, 3));
   const rot = kf(f, cardKeys(def, 4));
-  const h = w * 1.78;
+  const h = w * def.ar;
   let value = CARD_VALUES[(Math.floor((f + idx * 2) / 6) + idx) % CARD_VALUES.length];
-  if (def.id === 'B' && f < 13) {
+  if (def.id === 'HERO' && f < 7) {
     value = '0';
   }
-  const edge = Math.max(1.2, w * 0.01);
+  const rail = w * 0.115;
   return (
     <div
       style={{
@@ -345,57 +271,64 @@ const PhoneCard: React.FC<{def: CardDef; f: number; idx: number}> = ({def, f, id
         top: 0,
         width: w,
         height: h,
-        transform: `translate(${cx - w / 2}px, ${cy - h / 2}px) perspective(${w * 9}px) rotateY(${def.ry * 0.85}deg) rotateZ(${rot}deg)`,
+        transform: `translate(${cx - w / 2}px, ${cy - h / 2}px) perspective(${w * 8}px) rotateY(${def.ry}deg) rotateZ(${rot}deg)`,
         transformOrigin: '50% 50%',
-        borderRadius: w * 0.11,
-        background:
-          'linear-gradient(160deg, #3c3c46 0%, #22222a 36%, #131318 100%)',
-        border: `${edge}px solid rgba(232,232,242,0.42)`,
+        borderRadius: w * 0.115,
         boxSizing: 'border-box',
         overflow: 'hidden',
-        boxShadow: `0 0 ${w * 0.1}px rgba(214,214,228,0.16), 0 0 ${w * 0.22}px rgba(190,190,215,0.18), inset 0 0 ${w * 0.05}px rgba(220,220,232,0.12), ${-w * 0.02}px 0 0 rgba(238,238,248,0.5), ${-w * 0.045}px 0 0 rgba(38,38,46,0.9), ${w * 0.05}px ${w * 0.08}px ${w * 0.18}px rgba(0,0,0,0.55)`,
+        background:
+          'linear-gradient(102deg, #f6f6f9 0%, #e0e0e5 4.5%, #bcbcc2 9.5%, #8a8a92 13%, #2c2c34 13.8%, #1a1a20 42%, #22222a 72%, #2a2a32 100%)',
+        boxShadow: `0 0 ${w * 0.14}px rgba(222,222,238,0.32), 0 0 ${w * 0.42}px rgba(196,196,222,0.22), ${w * 0.05}px ${w * 0.08}px ${w * 0.2}px rgba(0,0,0,0.55)`,
       }}
     >
+      {/* bright chrome rim (top / bottom / right), the wide left rail comes from the bg gradient */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: w * 0.115,
+          boxShadow: `inset 0 ${h * 0.011}px 0 rgba(255,255,255,0.85), inset 0 ${-h * 0.011}px 0 rgba(255,255,255,0.6), inset ${w * 0.012}px 0 0 rgba(255,255,255,0.42), inset ${-w * 0.012}px 0 0 rgba(255,255,255,0.3)`,
+        }}
+      />
       {/* glass gloss */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(118deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 28%, rgba(255,255,255,0) 46%, rgba(255,255,255,0.02) 70%, rgba(255,255,255,0.05) 100%)',
+            'linear-gradient(118deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.01) 30%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.03) 74%, rgba(255,255,255,0.06) 100%)',
         }}
       />
-      {/* thumbnail placeholder */}
+      {/* bright "photo" screen */}
       <div
         style={{
           position: 'absolute',
-          left: '9%',
-          top: '8.5%',
-          width: '82%',
-          height: '39%',
-          borderRadius: w * 0.055,
+          left: rail + w * 0.05,
+          top: h * 0.055,
+          width: w * 0.66,
+          height: h * 0.28,
+          borderRadius: w * 0.05,
           background:
-            'radial-gradient(64% 80% at 28% 24%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.1) 42%, rgba(255,255,255,0) 72%), linear-gradient(135deg, #cfcfd3 0%, #8e8e92 30%, #5e5e62 58%, #9a9a9e 80%, #6a6a6e 100%)',
-          filter: 'blur(0.8px)',
-          boxShadow: `inset 0 ${-w * 0.02}px ${w * 0.05}px rgba(0,0,0,0.45)`,
+            'linear-gradient(168deg, #e4e4e8 0%, #c6c6cc 26%, #96969c 52%, #d0d0d6 68%, #9c9ca2 86%, #c0c0c6 100%)',
+          filter: `blur(${Math.max(0.6, w * 0.006)}px)`,
+          boxShadow: `inset 0 ${-h * 0.012}px ${h * 0.035}px rgba(0,0,0,0.32), 0 0 ${w * 0.05}px rgba(255,255,255,0.18)`,
         }}
       />
-      {/* number */}
+      {/* glowing number */}
       <div
         style={{
           position: 'absolute',
-          left: '8.5%',
-          top: '54%',
-          width: '86%',
+          left: rail + w * 0.05,
+          top: h * 0.45,
           fontFamily: FONT,
-          fontWeight: 700,
-          fontSize: w * 0.142,
+          fontWeight: 800,
+          fontSize: w * 0.135,
           lineHeight: 1,
-          letterSpacing: -w * 0.006,
-          color: '#ececf0',
+          letterSpacing: -w * 0.005,
+          color: '#f2f2f6',
           whiteSpace: 'nowrap',
-          filter: 'blur(0.4px)',
-          textShadow: '0 0 7px rgba(255,255,255,0.35)',
+          filter: `blur(${Math.max(0.3, w * 0.004)}px)`,
+          textShadow: `0 0 ${w * 0.045}px rgba(255,255,255,0.85), 0 0 ${w * 0.11}px rgba(255,255,255,0.45)`,
         }}
       >
         {value}
@@ -403,15 +336,15 @@ const PhoneCard: React.FC<{def: CardDef; f: number; idx: number}> = ({def, f, id
       <div
         style={{
           position: 'absolute',
-          left: '8.5%',
-          top: '54%',
-          marginTop: w * 0.168,
+          left: rail + w * 0.05,
+          top: h * 0.56,
           fontFamily: FONT,
-          fontWeight: 400,
-          fontSize: w * 0.06,
+          fontWeight: 500,
+          fontSize: w * 0.062,
           lineHeight: 1,
           letterSpacing: w * 0.004,
-          color: '#b8b8be',
+          color: '#d6d6dc',
+          textShadow: `0 0 ${w * 0.03}px rgba(255,255,255,0.7)`,
         }}
       >
         Views
@@ -423,8 +356,8 @@ const PhoneCard: React.FC<{def: CardDef; f: number; idx: number}> = ({def, f, id
           left: 0,
           right: 0,
           bottom: 0,
-          height: '15%',
-          background: 'linear-gradient(0deg, rgba(220,220,228,0.22), rgba(220,220,228,0))',
+          height: '16%',
+          background: 'linear-gradient(0deg, rgba(226,226,236,0.3), rgba(226,226,236,0))',
         }}
       />
     </div>
@@ -563,10 +496,10 @@ export const S1: React.FC<{f: number}> = ({f}) => {
         style={{
           position: 'absolute',
           left,
-          top: 308,
+          top: 312,
           fontFamily: FONT,
           fontWeight: 700,
-          fontSize: isMillion ? 126 : 121,
+          fontSize: isMillion ? 126 : 122,
           lineHeight: '120px',
           letterSpacing: -1,
           color: C.s1Title,
@@ -582,7 +515,7 @@ export const S1: React.FC<{f: number}> = ({f}) => {
         style={{
           position: 'absolute',
           left: left + 7,
-          top: 414,
+          top: 420,
           fontFamily: FONT,
           fontWeight: 400,
           fontSize: 52,
@@ -600,7 +533,7 @@ export const S1: React.FC<{f: number}> = ({f}) => {
 
       {/* floating glass cards (smaller = further, drawn first) */}
       {CARD_DEFS.map((def, i) => ({def, i}))
-        .sort((a, b) => a.def.w0 - b.def.w0)
+        .sort((a, b) => a.def.keys[0][3] - b.def.keys[0][3])
         .map(({def, i}) => (
           <PhoneCard key={def.id} def={def} f={f} idx={i} />
         ))}

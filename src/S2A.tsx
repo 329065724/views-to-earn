@@ -23,7 +23,7 @@ const PAN: KF = [
   [112, -520],
 ];
 
-const COUNTS = [10, 10, 10, 20, 24, 27, 30, 32, 34, 38, 40, 42, 46, 48, 50, 53, 56, 58, 61, 64];
+const COUNTS = [12, 18, 23, 27, 29, 31, 33, 35, 36, 38, 41, 43, 46, 49, 52, 53, 53, 54, 54, 55];
 
 const s2aHeadline = (f: number): string => {
   const idx = Math.max(0, Math.min(COUNTS.length - 1, Math.floor((f - 66) / 2)));
@@ -68,16 +68,14 @@ export const S2A: React.FC<{f: number}> = ({f}) => {
   // dark vignette that lifts off the top once the white bloom settles
   const vigOp = kf(f, [
     [62, 1],
-    [66, 1],
-    [67, 0.93],
-    [68, 0.84],
-    [69, 0.78],
-    [70, 0.7],
-    [71, 0.5],
-    [72, 0.28],
-    [73, 0.12],
-    [74, 0.04],
-    [75, 0],
+    [68, 1],
+    [70, 0.92],
+    [72, 0.78],
+    [74, 0.56],
+    [76, 0.36],
+    [78, 0.18],
+    [80, 0.07],
+    [82, 0],
   ]);
   // top-right corner smudge that lingers a little longer
   const cornerOp = kf(f, [
